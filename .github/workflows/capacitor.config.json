@@ -1,0 +1,6 @@
+{
+  "appId": "com.goppochat.app",
+  "appName": "গপ্পচ্যাট",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

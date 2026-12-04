@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f6e56">
+<title>গপ্পচ্যাট</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap">
+<style>
+:root{--g:#0f6e56;--g2:#1d9e75;--bg:#f4f6f5;--card:#fff;--tx:#14201c;--tx2:#5b6a64;--bd:#e1e7e4;--me:#0f6e56;--them:#e9eeec;--fs:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:'Hind Siliguri','Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
+body.dark{--bg:#0d1311;--card:#16201c;--tx:#e8f0ec;--tx2:#8fa39a;--bd:#24332d;--them:#1f2d28}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit;color:inherit}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--card);border-bottom:1px solid var(--bd)}
+.bar h1{font-size:20px;margin:0;flex:1;font-weight:600}
+.ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.ic:active{background:var(--bd)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;font-weight:600;font-size:18px;background-size:cover;background-position:center;flex:none;position:relative}
+.av.sm{width:36px;height:36px;font-size:15px}
+.av.lg{width:96px;height:96px;font-size:38px}
+.dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2fb344;border:2px solid var(--card)}
+.auth{margin:auto;width:min(360px,90%);text-align:center}
+.auth .logo{width:72px;height:72px;margin:0 auto 12px;border-radius:20px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:36px}
+.auth h2{margin:0 0 4px}.auth p{color:var(--tx2);margin:0 0 18px;font-size:14px}
+.inp{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);margin-bottom:10px;outline:none;font-size:16px}
+.inp:focus{border-color:var(--g2)}
+.btn{width:100%;padding:13px;border-radius:12px;background:var(--g);color:#fff;font-weight:600}
+.btn.ghost{background:none;color:var(--g);margin-top:6px}
+.err{color:#c0392b;font-size:13px;min-height:18px;margin-bottom:6px}
+.list{flex:1;overflow-y:auto}
+.row{display:flex;gap:12px;padding:12px 16px;align-items:center;border-bottom:1px solid var(--bd);background:var(--card)}
+.row:active{background:var(--bd)}
+.row .mid{flex:1;min-width:0}
+.row .nm{font-weight:600}.row .pv{color:var(--tx2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:12px;color:var(--tx2);text-align:right}
+.row.unread .pv{color:var(--tx);font-weight:600}
+.badge{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g2);margin-top:4px}
+.empty{text-align:center;color:var(--tx2);padding:48px 24px}
+.fab{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:56px;height:56px;border-radius:18px;background:var(--g);color:#fff;font-size:26px;display:grid;place-items:center}
+#msgs{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:4px}
+.day{align-self:center;font-size:12px;color:var(--tx2);margin:10px 0}
+.b{max-width:78%;padding:8px 12px;border-radius:16px;font-size:var(--fs);line-height:1.45;word-break:break-word;white-space:pre-wrap;animation:pop .22s ease-out}
+.b.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:4px}
+.b.th{align-self:flex-start;background:var(--them);border-bottom-left-radius:4px}
+.b .t{display:block;font-size:11px;opacity:.65;text-align:right;margin-top:2px}
+.b.big{font-size:40px;background:none;padding:0 4px;color:inherit}
+.f-hand{font-family:'Caveat','Hind Siliguri',cursive;font-size:1.25em}
+.f-mono{font-family:ui-monospace,Menlo,monospace}
+.f-bold{font-weight:600}
+.a-bounce{animation:bounce .6s}.a-shake{animation:shake .5s}.a-grow{animation:grow .6s}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}60%{transform:translateY(-4px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes grow{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.voice{display:flex;align-items:center;gap:8px;min-width:170px}
+.voice .pl{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.b.th .voice .pl{background:var(--bd)}
+.wave{flex:1;height:22px;display:flex;align-items:center;gap:2px}
+.wave i{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.7}
+.typing{align-self:flex-start;background:var(--them);padding:10px 14px;border-radius:16px;display:none;gap:4px}
+.typing.on{display:flex}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--tx2);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.comp{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--card);border-top:1px solid var(--bd)}
+.comp textarea{flex:1;max-height:110px;resize:none;border:0;outline:0;background:var(--bg);border-radius:20px;padding:10px 14px;font-size:16px}
+.send{width:42px;height:42px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.send.rec{background:#c0392b;animation:blink 1s infinite}
+.sty{display:none;gap:6px;padding:8px 10px;background:var(--card);border-top:1px solid var(--bd);overflow-x:auto}
+.sty.on{display:flex}
+.chip{padding:6px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:14px;white-space:nowrap}
+.chip.sel{background:var(--g);color:#fff;border-color:var(--g)}
+.emo{display:none;flex-wrap:wrap;gap:2px;padding:8px;background:var(--card);border-top:1px solid var(--bd);max-height:170px;overflow-y:auto}
+.emo.on{display:flex}
+.emo button{font-size:26px;width:12.5%;padding:4px 0}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88%;overflow-y:auto}
+.sheet h3{margin:0 0 12px}
+.lbl{font-size:13px;color:var(--tx2);margin:10px 0 6px}
+.found{display:flex;gap:12px;align-items:center;padding:10px 0}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:20;display:none}
+</style>
+</head>
+<body>
+
+<div id="sAuth" class="screen on">
+  <div class="auth">
+    <div class="logo">💬</div>
+    <h2>গপ্পচ্যাট</h2>
+    <p>বন্ধুদের সাথে নিজেদের চ্যাট অ্যাপ</p>
+    <input id="aName" class="inp" placeholder="আপনার নাম (সাইন আপের জন্য)" style="display:none">
+    <input id="aUser" class="inp" placeholder="ইউজারনেম (ইংরেজি, ছোট হাতের)" autocapitalize="none" autocomplete="username">
+    <input id="aPass" class="inp" type="password" placeholder="পাসওয়ার্ড (৬+ অক্ষর)" autocomplete="current-password">
+    <div id="aErr" class="err"></div>
+    <button id="aGo" class="btn">লগইন</button>
+    <button id="aSwap" class="btn ghost">নতুন অ্যাকাউন্ট খুলুন</button>
+  </div>
+</div>
+
+<div id="sList" class="screen">
+  <div class="bar">
+    <div id="meAv" class="av sm" style="cursor:pointer"></div>
+    <h1>চ্যাট</h1>
+    <button class="ic" id="btnTheme" aria-label="থিম">🌓</button>
+  </div>
+  <div id="chats" class="list"></div>
+  <button class="fab" id="btnNew" aria-label="নতুন চ্যাট">＋</button>
+</div>
+
+<div id="sChat" class="screen">
+  <div class="bar">
+    <button class="ic" id="btnBack" aria-label="ফিরে যান">←</button>
+    <div id="cAv" class="av sm"></div>
+    <div style="flex:1;min-width:0">
+      <div id="cName" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      <div id="cSt" style="font-size:12px;color:var(--tx2)"></div>
+    </div>
+    <button class="ic" id="btnSty" aria-label="স্টাইল">Aa</button>
+  </div>
+  <div id="msgs"><div class="typing" id="typing"><i></i><i></i><i></i></div></div>
+  <div class="sty" id="styBar"></div>
+  <div class="emo" id="emoBar"></div>
+  <div class="comp">
+    <button class="ic" id="btnEmo" aria-label="ইমোজি">😊</button>
+    <textarea id="inp" rows="1" placeholder="মেসেজ লিখুন…"></textarea>
+    <button class="send" id="btnSend" aria-label="পাঠান">🎤</button>
+  </div>
+</div>
+
+<div class="modal" id="mNew"><div class="sheet">
+  <h3>নতুন চ্যাট</h3>
+  <input id="sUser" class="inp" placeholder="বন্ধুর ইউজারনেম" autocapitalize="none">
+  <div id="sRes"></div>
+  <button class="btn" id="btnFind">খুঁজুন</button>
+  <button class="btn ghost" data-close>বন্ধ করুন</button>
+</div></div>
+
+<div class="modal" id="mProf"><div class="sheet" style="text-align:center">
+  <h3>আমার প্রোফাইল</h3>
+  <div id="pAv" class="av lg" style="margin:0 auto 10px"></div>
+  <button class="btn ghost" id="btnPhoto" style="width:auto;padding:6px 12px">ছবি বদলান</button>
+  <input type="file" id="file" accept="image/*" hidden>
+  <input id="pName" class="inp" placeholder="নাম" style="margin-top:8px">
+  <div id="pUser" style="color:var(--tx2);font-size:14px;margin-bottom:12px"></div>
+  <button class="btn" id="btnSave">সেভ করুন</button>
+  <button class="btn ghost" id="btnOut" style="color:#c0392b">লগআউট</button>
+  <button class="btn ghost" data-close>বন্ধ করুন</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2500)};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))};
+try{if(localStorage.dark==='1')document.body.classList.add('dark')}catch(e){}
+
+let cfgOk=true,cfgMsg='';
+try{
+  if(typeof firebase==='undefined')throw new Error('Firebase লাইব্রেরি লোড হয়নি। ইন্টারনেট চালু আছে কিনা দেখুন।');
+  if(!window.firebaseConfig||/YOUR_/.test(JSON.stringify(window.firebaseConfig)))throw new Error('firebase-config.js ফাইলে Firebase config বসানো হয়নি।');
+  firebase.initializeApp(window.firebaseConfig);
+}catch(e){cfgOk=false;cfgMsg=e.message}
+const auth=cfgOk?firebase.auth():null,db=cfgOk?firebase.firestore():null;
+if(!cfgOk)setTimeout(()=>{$('#aErr').textContent=cfgMsg},0);
+const DOM='@goppochat.app';
+let me=null,meDoc={},signup=false,unsubChats=null,unsubMsgs=null,unsubPeer=null,cur=null;
+const peers={};
+let sty={font:'',anim:''};
+
+const avStyle=(u,el)=>{el.style.backgroundImage=u&&u.photo?`url(${u.photo})`:'';el.textContent=u&&u.photo?'':((u&&u.name)||'?').trim().charAt(0).toUpperCase()};
+const online=u=>u&&u.lastSeen&&Date.now()-u.lastSeen<70000;
+const fmtT=ts=>{if(!ts)return'';const d=new Date(ts);return d.toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})};
+const fmtD=ts=>{const d=new Date(ts),n=new Date();if(d.toDateString()===n.toDateString())return'আজ';const y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return'গতকাল';return d.toLocaleDateString('bn-BD',{day:'numeric',month:'long'})};
+const chatId=(a,b)=>[a,b].sort().join('_');
+
+$('#aSwap').onclick=()=>{signup=!signup;$('#aName').style.display=signup?'block':'none';$('#aGo').textContent=signup?'অ্যাকাউন্ট খুলুন':'লগইন';$('#aSwap').textContent=signup?'আগের অ্যাকাউন্টে লগইন':'নতুন অ্যাকাউন্ট খুলুন';$('#aErr').textContent=''};
+$('#aGo').onclick=async()=>{
+  const u=$('#aUser').value.trim().toLowerCase(),p=$('#aPass').value,n=$('#aName').value.trim();
+  const err=$('#aErr');err.textContent='';
+  if(!cfgOk){err.textContent=cfgMsg;return}
+  if(!/^[a-z0-9._]{3,20}$/.test(u)){err.textContent='ইউজারনেম ৩-২০ অক্ষর, শুধু a-z, 0-9, . আর _';return}
+  if(p.length<6){err.textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন';return}
+  try{
+    if(signup){
+      if(!n){err.textContent='নাম দিন';return}
+      const c=await auth.createUserWithEmailAndPassword(u+DOM,p);
+      await db.collection('users').doc(c.user.uid).set({username:u,name:n,photo:'',lastSeen:Date.now()});
+    }else{await auth.signInWithEmailAndPassword(u+DOM,p)}
+  }catch(e){
+    const m={'auth/email-already-in-use':'এই ইউজারনেম আগেই নেওয়া হয়েছে','auth/wrong-password':'পাসওয়ার্ড ভুল','auth/invalid-credential':'ইউজারনেম বা পাসওয়ার্ড ভুল','auth/user-not-found':'এই ইউজারনেমে অ্যাকাউন্ট নেই','auth/network-request-failed':'ইন্টারনেট সংযোগ নেই','auth/operation-not-allowed':'Firebase-এ Email/Password চালু করা হয়নি'};
+    err.textContent=m[e.code]||e.message;
+  }
+};
+
+if(cfgOk)auth.onAuthStateChanged(async u=>{
+  if(!u){me=null;if(unsubChats)unsubChats();show('sAuth');return}
+  me=u;
+  const ref=db.collection('users').doc(u.uid);
+  const s=await ref.get();meDoc=s.exists?s.data():{name:u.email.split('@')[0],username:u.email.split('@')[0]};
+  avStyle(meDoc,$('#meAv'));
+  show('sList');startPresence();loadChats();
+});
+
+let pres;
+function startPresence(){
+  const ping=()=>{if(me&&!document.hidden)db.collection('users').doc(me.uid).update({lastSeen:Date.now()}).catch(()=>{})};
+  ping();clearInterval(pres);pres=setInterval(ping,30000);
+  document.addEventListener('visibilitychange',ping);
+}
+
+function loadChats(){
+  if(unsubChats)unsubChats();
+  unsubChats=db.collection('chats').where('members','array-contains',me.uid).onSnapshot(async snap=>{
+    const arr=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastAt||0)-(a.lastAt||0));
+    const box=$('#chats');
+    if(!arr.length){box.innerHTML='<div class="empty">এখনও কোনো চ্যাট নেই।<br>নিচের ＋ চেপে বন্ধুর ইউজারনেম দিয়ে শুরু করুন।</div>';return}
+    for(const c of arr){const pid=c.members.find(x=>x!==me.uid);if(!peers[pid]){const s=await db.collection('users').doc(pid).get();peers[pid]={id:pid,...(s.data()||{name:'অজানা'})}}}
+    box.innerHTML='';
+    arr.forEach(c=>{
+      const pid=c.members.find(x=>x!==me.uid),p=peers[pid];
+      let seen=0;try{seen=+localStorage['seen_'+c.id]||0}catch(e){}
+      const un=c.lastFrom&&c.lastFrom!==me.uid&&c.lastAt>seen;
+      const r=document.createElement('div');r.className='row'+(un?' unread':'');
+      r.innerHTML=`<div class="av"></div><div class="mid"><div class="nm">${esc(p.name)}</div><div class="pv">${c.lastFrom===me.uid?'আপনি: ':''}${esc(c.lastText||'')}</div></div><div class="tm">${fmtT(c.lastAt)}${un?'<br><span class="badge"></span>':''}</div>`;
+      avStyle(p,r.querySelector('.av'));
+      if(online(p)){const d=document.createElement('i');d.className='dot';r.querySelector('.av').appendChild(d)}
+      r.onclick=()=>openChat(pid);
+      box.appendChild(r);
+    });
+  });
+}
+
+$('#btnNew').onclick=()=>{$('#sUser').value='';$('#sRes').innerHTML='';$('#mNew').classList.add('on')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
+$('#btnFind').onclick=async()=>{
+  const u=$('#sUser').value.trim().toLowerCase().replace(/^@/,'');
+  const box=$('#sRes');box.innerHTML='';
+  if(!u)return;
+  const q=await db.collection('users').where('username','==',u).limit(1).get();
+  if(q.empty){box.innerHTML='<div class="empty" style="padding:16px">এই ইউজারনেমে কাউকে পাওয়া যায়নি।</div>';return}
+  const d=q.docs[0];
+  if(d.id===me.uid){box.innerHTML='<div class="empty" style="padding:16px">এটা আপনার নিজের ইউজারনেম।</div>';return}
+  const p={id:d.id,...d.data()};peers[p.id]=p;
+  const f=document.createElement('div');f.className='found';
+  f.innerHTML=`<div class="av"></div><div style="flex:1"><b>${esc(p.name)}</b><div style="font-size:13px;color:var(--tx2)">@${esc(p.username)}</div></div><button class="chip sel">চ্যাট</button>`;
+  avStyle(p,f.querySelector('.av'));
+  f.querySelector('button').onclick=()=>{$('#mNew').classList.remove('on');openChat(p.id)};
+  box.appendChild(f);
+};
+
+$('#meAv').onclick=()=>{avStyle(meDoc,$('#pAv'));$('#pName').value=meDoc.name||'';$('#pUser').textContent='@'+(meDoc.username||'');$('#mProf').classList.add('on')};
+$('#btnPhoto').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas'),S=256;c.width=c.height=S;
+    const m=Math.min(img.width,img.height),x=(img.width-m)/2,y=(img.height-m)/2;
+    c.getContext('2d').drawImage(img,x,y,m,m,0,0,S,S);
+    meDoc.photo=c.toDataURL('image/jpeg',.75);avStyle(meDoc,$('#pAv'));
+  };img.src=URL.createObjectURL(f);
+};
+$('#btnSave').onclick=async()=>{
+  meDoc.name=$('#pName').value.trim()||meDoc.name;
+  await db.collection('users').doc(me.uid).update({name:meDoc.name,photo:meDoc.photo||''});
+  avStyle(meDoc,$('#meAv'));$('#mProf').classList.remove('on');toast('প্রোফাইল সেভ হয়েছে');
+};
+$('#btnOut').onclick=()=>{$('#mProf').classList.remove('on');auth.signOut()};
+$('#btnTheme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.dark=document.body.classList.contains('dark')?'1':'0'}catch(e){}};
+
+const FONTS=[['','সাধারণ'],['f-hand','হাতের লেখা'],['f-mono','মনোস্পেস'],['f-bold','বোল্ড']];
+const ANIMS=[['','কোনো অ্যানিমেশন নেই'],['a-bounce','লাফ'],['a-shake','কাঁপুন'],['a-grow','বড় হয়ে ওঠা']];
+function buildSty(){
+  const bar=$('#styBar');bar.innerHTML='';
+  const mk=(list,key)=>list.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip'+(sty[key]===v?' sel':'');b.textContent=l;b.onclick=()=>{sty[key]=v;buildSty()};bar.appendChild(b)});
+  mk(FONTS,'font');const sp=document.createElement('span');sp.style.cssText='width:1px;background:var(--bd);margin:0 4px';bar.appendChild(sp);mk(ANIMS,'anim');
+}
+buildSty();
+$('#btnSty').onclick=()=>{$('#emoBar').classList.remove('on');$('#styBar').classList.toggle('on')};
+const EMO='😀😂🤣😊😍😘😎🤔😢😭😡🥳😴🤗🙄😏😱🤯👍👎👏🙏💪🔥❤️💔🎉✨💯🌹👻💀🤝👀🍕☕⚽🎮📱🚀'.match(/\p{Extended_Pictographic}(️)?/gu);
+EMO.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{const i=$('#inp');i.value+=e;i.dispatchEvent(new Event('input'))};$('#emoBar').appendChild(b)});
+$('#btnEmo').onclick=()=>{$('#styBar').classList.remove('on');$('#emoBar').classList.toggle('on')};
+
+function openChat(pid){
+  const p=peers[pid];cur={pid,id:chatId(me.uid,pid),lastDay:''};
+  $('#cName').textContent=p.name;avStyle(p,$('#cAv'));
+  $('#msgs').querySelectorAll('.b,.day').forEach(n=>n.remove());
+  show('sChat');
+  if(unsubPeer)unsubPeer();
+  unsubPeer=db.collection('users').doc(pid).onSnapshot(s=>{if(s.exists){peers[pid]={id:pid,...s.data()};$('#cSt').textContent=online(peers[pid])?'অনলাইন':'অফলাইন'}});
+  if(unsubMsgs)unsubMsgs();
+  let first=true;
+  unsubMsgs=db.collection('chats').doc(cur.id).collection('messages').orderBy('at').onSnapshot(snap=>{
+    snap.docChanges().forEach(ch=>{if(ch.type==='added')addMsg(ch.doc.data(),!first)});
+    first=false;markSeen();scrollDown();
+  });
+  db.collection('chats').doc(cur.id).onSnapshot(s=>{
+    const d=s.data();if(!d||!cur||cur.pid!==pid)return;
+    const t=d.typing&&d.typing[pid];$('#typing').classList.toggle('on',!!t&&Date.now()-t<4500);scrollDown();
+  });
+}
+function markSeen(){try{localStorage['seen_'+cur.id]=Date.now()}catch(e){}}
+function scrollDown(){const m=$('#msgs');m.scrollTop=m.scrollHeight}
+$('#btnBack').onclick=()=>{if(unsubMsgs)unsubMsgs();if(unsubPeer)unsubPeer();markSeen();cur=null;show('sList')};
+
+function addMsg(m,live){
+  const box=$('#msgs'),typing=$('#typing');
+  const day=fmtD(m.at||Date.now());
+  if(day!==cur.lastDay){cur.lastDay=day;const d=document.createElement('div');d.className='day';d.textContent=day;box.insertBefore(d,typing)}
+  const mine=m.from===me.uid;
+  const el=document.createElement('div');
+  const emojiOnly=m.type==='text'&&/^(\p{Extended_Pictographic}️?\s*){1,3}$/u.test(m.text||'');
+  el.className='b '+(mine?'me':'th')+(emojiOnly?' big':'');
+  if(m.type==='voice'){
+    const bars=Array.from({length:22},(_,i)=>`<i style="height:${6+Math.abs(Math.sin(i*1.7))*14}px"></i>`).join('');
+    el.innerHTML=`<div class="voice"><button class="pl">▶</button><div class="wave">${bars}</div><span style="font-size:12px">${Math.round(m.dur||0)}s</span></div><span class="t">${fmtT(m.at)}</span>`;
+    const a=new Audio(m.audio),pl=el.querySelector('.pl');
+    pl.onclick=()=>{if(a.paused){a.play();pl.textContent='❚❚'}else{a.pause();pl.textContent='▶'}};
+    a.onended=()=>pl.textContent='▶';
+  }else{
+    el.innerHTML=`${esc(m.text)}${emojiOnly?'':`<span class="t">${fmtT(m.at)}</span>`}`;
+    if(m.font)el.classList.add(m.font);
+    if(m.anim&&live)el.classList.add(m.anim);
+  }
+  box.insertBefore(el,typing);
+}
+
+async function sendDoc(data,preview){
+  const ref=db.collection('chats').doc(cur.id);
+  const at=Date.now();
+  await ref.set({members:[me.uid,cur.pid],lastAt:at,lastFrom:me.uid,lastText:preview,typing:{[me.uid]:0}},{merge:true});
+  await ref.collection('messages').add({from:me.uid,at,...data});
+}
+let lastTyp=0;
+$('#inp').addEventListener('input',e=>{
+  const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px';
+  $('#btnSend').textContent=t.value.trim()?'➤':'🎤';
+  if(Date.now()-lastTyp>2500&&cur&&t.value){lastTyp=Date.now();db.collection('chats').doc(cur.id).set({members:[me.uid,cur.pid],typing:{[me.uid]:Date.now()}},{merge:true}).catch(()=>{})}
+});
+
+let rec=null,chunks=[],t0=0,recTimer=null;
+async function startRec(){
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mt=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'';
+    rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
+    chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(recTimer);$('#btnSend').classList.remove('rec');$('#btnSend').textContent='🎤';
+      if(rec.cancel)return;
+      const dur=(Date.now()-t0)/1000;if(dur<.7)return;
+      const bl=new Blob(chunks,{type:rec.mimeType||'audio/webm'});const fr=new FileReader();
+      fr.onload=()=>{if(fr.result.length>900000){toast('ভয়েস খুব বড়, ছোট করুন');return}sendDoc({type:'voice',audio:fr.result,dur},'🎤 ভয়েস মেসেজ')};fr.readAsDataURL(bl)};
+    t0=Date.now();rec.start();$('#btnSend').classList.add('rec');$('#btnSend').textContent='■';
+    recTimer=setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop()},45000);
+  }catch(e){toast('মাইক্রোফোনের অনুমতি দিন')}
+}
+$('#btnSend').onclick=()=>{
+  const i=$('#inp'),v=i.value.trim();
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!v){startRec();return}
+  sendDoc({type:'text',text:v,font:sty.font,anim:sty.anim},v).catch(e=>toast('পাঠানো যায়নি: '+e.code));
+  i.value='';i.style.height='auto';$('#btnSend').textContent='🎤';
+};
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();$('#btnSend').click()}});
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
